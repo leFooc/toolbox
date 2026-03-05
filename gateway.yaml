@@ -1,0 +1,28 @@
+---
+kind: GatewayClass
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+kind: Gateway
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: eg
+  namespace: default
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: redis-listener
+      protocol: TCP
+      port: 6379
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: chartdb-listener
+      protocol: HTTP
+      port: 5052
+      allowedRoutes:
+        namespaces:
+          from: All

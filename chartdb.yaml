@@ -1,0 +1,64 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: chartdb-deployment
+  namespace: default
+  labels:
+    app: chartdb
+    environment: toolbox
+spec:
+  selector:
+    matchLabels:
+      app: chartdb
+  replicas: 1
+  template:
+    metadata:
+      name: chartdb
+      labels:
+        app: chartdb
+        environment: toolbox
+    spec:
+      containers:
+        - name: chartdb
+          image: ghcr.io/chartdb/chartdb:latest
+          ports:
+            - name: chartdb-port
+              containerPort: 80
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: chartdb-service
+  namespace: default
+  labels:
+    app: chartdb
+    environment: toolbox
+spec:
+  selector:
+    app: chartdb
+  type: ClusterIP
+  ports:
+    - name: chartdb-port
+      protocol: TCP
+      port: 80
+      targetPort: 80
+---
+kind: HTTPRoute
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: chartdb-httproute
+  namespace: default
+spec:
+  parentRefs:
+    - name: eg
+      namespace: default
+      sectionName: chartdb-listener
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: chartdb-service
+          port: 80

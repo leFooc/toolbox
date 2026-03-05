@@ -1,0 +1,8 @@
+---
+kind: PersistentVolumeClaim
+---
+kind: StatefulSet
+---
+kind: Service
+---
+kind: TCPRoute

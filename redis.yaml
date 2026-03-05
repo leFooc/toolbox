@@ -1,0 +1,83 @@
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: redis-pvc
+  namespace: default
+  labels:
+    app: redis
+    environment: toolbox
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Mi
+---
+kind: StatefulSet
+apiVersion: apps/v1
+metadata:
+  name: redis-statefulset
+  namespace: default
+  labels:
+    app: redis
+    environment: toolbox
+spec:
+  selector:
+    matchLabels:
+      app: redis
+  serviceName: redis-service
+  replicas: 1
+  template:
+    metadata:
+      name: redis
+      labels:
+        app: redis
+        environment: toolbox
+    spec:
+      containers:
+        - name: redis
+          image: redis:latest
+          ports:
+            - name: redis-port
+              containerPort: 6379
+          volumeMounts:
+            - name: redis-volume
+              mountPath: /data
+      volumes:
+        - name: redis-volume
+          persistentVolumeClaim:
+            claimName: redis-pvc
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: redis-service
+  namespace: default
+  labels:
+    app: redis
+    environment: toolbox
+spec:
+  selector:
+    app: redis
+  type: ClusterIP
+  ports:
+    - name: redis-port
+      protocol: TCP
+      port: 6379
+      targetPort: 6379
+---
+kind: TCPRoute
+apiVersion: gateway.networking.k8s.io/v1alpha2
+metadata:
+  name: redis-tcproute
+  namespace: default
+spec:
+  parentRefs:
+    - name: eg
+      namespace: default
+      sectionName: redis-listener
+  rules:
+    - backendRefs:
+        - name: redis-service
+          port: 6379

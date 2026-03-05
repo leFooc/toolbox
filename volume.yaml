@@ -1,0 +1,14 @@
+---
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: cluster-pv
+  namespace: default
+  labels:
+    environment: toolbox
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
