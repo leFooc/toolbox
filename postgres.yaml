@@ -1,8 +1,84 @@
 ---
 kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: postgres-pvc
+  namespace: default
+  labels:
+    app: postgres
+    environment: toolbox
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
 ---
 kind: StatefulSet
+apiVersion: apps/v1
+metadata:
+  name: postgres-statefulset
+  namespace: default
+  labels:
+    app: postgres
+    environment: toolbox
+spec:
+  selector:
+    matchLabels:
+      app: postgres
+  serviceName: "postgres-service"
+  replicas: 1
+  template:
+    metadata:
+      name: postgres
+      labels:
+        app: postgres
+        environment: toolbox
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15
+          ports:
+            - name: postgres-port
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: config
+                  key: postgres_user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: secret
+                  key: postgres_password
+            - name: POSTGRES_DATA
+              valueFrom:
+                configMapKeyRef:
+                  name: config
+                  key: postgres_data
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc
 ---
 kind: Service
----
-kind: TCPRoute
+apiVersion: v1
+metadata:
+  name: postgres-service
+  namespace: default
+  labels:
+    app: postgres
+    environment: toolbox
+spec:
+  selector:
+    app: postgres
+  type: LoadBalancer
+  ports:
+    - name: postgres-port
+      protocol: TCP
+      port: 5432
+      targetPort: 5432

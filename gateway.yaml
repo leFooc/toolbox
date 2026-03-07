@@ -1,25 +1,21 @@
 ---
-kind: GatewayClass
-apiVersion: gateway.networking.k8s.io/v1
-metadata:
-  name: eg
-spec:
-  controllerName: gateway.envoyproxy.io/gatewayclass-controller
----
 kind: Gateway
 apiVersion: gateway.networking.k8s.io/v1
 metadata:
-  name: eg
+  name: cilium-gw
   namespace: default
 spec:
-  gatewayClassName: eg
+  gatewayClassName: cilium
   listeners:
-    - name: redis-listener
+    - name: postgres-listener
       protocol: TCP
-      port: 6379
+      port: 5432
       allowedRoutes:
         namespaces:
           from: All
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: TCPRoute
     - name: chartdb-listener
       protocol: HTTP
       port: 5052

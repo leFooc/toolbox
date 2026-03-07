@@ -1,0 +1,18 @@
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: config
+  namespace: default
+data:
+  postgres_user: <your_postgres_user>
+  postgres_data: "/var/lib/postgresql/data"
+---
+kind: Secret
+apiVersion: v1
+metadata:
+  name: secret
+  namespace: default
+type: Opaque
+data:
+  postgres_password: <your_base64_encoded_postgres_password>

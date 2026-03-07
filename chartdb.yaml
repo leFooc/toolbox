@@ -51,7 +51,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: eg
+    - name: cilium-gw
       namespace: default
       sectionName: chartdb-listener
   rules:

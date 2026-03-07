@@ -1,10 +1,16 @@
 !#/bin/bash 
 
-minikube start
+minikube start \
+  --network-plugin=cni \
+  --cni=false 
 
-helm install eg oci://docker.io/envoyproxy/gateway-helm \
-  --version v1.3.3 \                        
-  -n envoy-gateway-system \             
-  --create-namespace           
+# Install Gateway API
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml
 
-kubectl apply -f gateway.yaml
+if cilium status > /dev/null 2>&1; then
+  echo "Cilium is already installed"
+else
+  cilium install \
+    --set gatewayAPI.enabled=true \
+    --set kubeProxyReplacement=true
+fi
