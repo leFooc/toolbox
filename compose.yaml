@@ -1,0 +1,15 @@
+---
+include:
+  - ./chartdb.yaml
+  - ./redis.yaml
+  - ./pgadmin.yaml
+  - ./postgres.yaml
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: <your_username>
+      POSTGRES_PASSWORD: <your_password>
+  pgadmin:
+    environment:
+      PGADMIN_DEFAULT_EMAIL: <your_email_address>
+      PGADMIN_DEFAULT_PASSWORD: <your_password>

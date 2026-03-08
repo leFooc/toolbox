@@ -1,0 +1,10 @@
+---
+services:
+  redis:
+    container_name: redis
+    image: redis:latest
+    labels:
+      app: redis
+      environment: toolbox
+    ports:
+      - 6379:6379
